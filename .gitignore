@@ -1,0 +1,67 @@
+######################################
+# 通用 / OS 级别
+######################################
+.DS_Store
+Thumbs.db
+
+######################################
+# 前端 client (Vite + React + pnpm)
+######################################
+client/node_modules/
+client/dist/
+client/.vite/
+client/.turbo/
+client/.eslintcache
+
+# 前端日志
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+######################################
+# 后端 server (Python + FastAPI)
+######################################
+# 本地虚拟环境（由 uv / python -m venv 创建）
+server/.venv/
+
+# Python 编译缓存
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Python 测试 / 工具缓存（当前项目可能还没用到，预留）
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+.pyre/
+.coverage
+.coverage.*
+htmlcov/
+.cache/
+
+######################################
+# 通用构建产物
+######################################
+build/
+dist/
+.eggs/
+*.egg-info/
+
+######################################
+# 环境变量文件
+######################################
+.env
+.env.*
+!.env.example
+
+######################################
+# IDE / 编辑器
+######################################
+.vscode/
+.idea/
+*.swp
+*.swo
+*.orig

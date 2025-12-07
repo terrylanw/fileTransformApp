@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Native Drag & Drop Demo</title>
+		<style>
+			body {
+				font-family: sans-serif;
+				touch-action: none; /* 禁用触摸时的默认行为，如滚动 */
+			}
+			#drag-container {
+				width: 100%;
+				height: 80vh;
+				border: 2px dashed #ccc;
+				position: relative;
+			}
+			#draggable-element {
+				width: 150px;
+				height: 150px;
+				background-color: #4a90e2;
+				color: white;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				cursor: grab;
+				user-select: none; /* 防止拖拽时选中文本 */
+				position: absolute; /* 确保 transform 生效 */
+				top: 50px;
+				left: 50px;
+			}
+			#draggable-element.dragging {
+				cursor: grabbing;
+				opacity: 0.8;
+				box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+			}
+		</style>
+	</head>
+	<body>
+		<h1>原生JS模拟dnd-kit拖拽原理</h1>
+		<div id="drag-container">
+			<div id="draggable-element">Drag Me</div>
+		</div>
+		<script>
+			const draggableElement = document.getElementById('draggable-element')
+
+			// 状态变量
+			let isDragging = false
+			let startX = 0
+			let startY = 0
+			// 记录上一次拖拽结束时的位置
+			let lastTranslateX = 0
+			let lastTranslateY = 0
+
+			// 1. 监听 pointerdown 事件，拖拽开始
+			draggableElement.addEventListener('pointerdown', event => {
+				isDragging = true
+				draggableElement.classList.add('dragging')
+
+				// 记录初始指针位置
+				startX = event.clientX
+				startY = event.clientY
+
+				// 设置捕获，确保即使指针移出元素，也能继续接收事件
+				draggableElement.setPointerCapture(event.pointerId)
+
+				// 为 document 添加 move 和 up 的监听器
+				document.addEventListener('pointermove', handlePointerMove)
+				document.addEventListener('pointerup', handlePointerUp)
+			})
+
+			// 2. 监听 pointermove 事件，处理拖拽过程
+			function handlePointerMove(event) {
+				if (!isDragging) return
+
+				// 阻止默认行为，如文本选择
+				event.preventDefault()
+
+				// 计算指针移动的距离
+				const deltaX = event.clientX - startX
+				const deltaY = event.clientY - startY
+
+				// 计算新的 transform 值
+				const newTranslateX = lastTranslateX + deltaX
+				const newTranslateY = lastTranslateY + deltaY
+
+				// 使用 transform 更新元素位置，性能更优
+				draggableElement.style.transform = `translate(${newTranslateX}px, ${newTranslateY}px)`
+			}
+
+			// 3. 监听 pointerup 事件，拖拽结束
+			function handlePointerUp(event) {
+				if (!isDragging) return
+
+				isDragging = false
+				draggableElement.classList.remove('dragging')
+
+				// 释放指针捕获
+				draggableElement.releasePointerCapture(event.pointerId)
+
+				// 更新上一次的位置，为下一次拖拽做准备
+				const deltaX = event.clientX - startX
+				const deltaY = event.clientY - startY
+				lastTranslateX += deltaX
+				lastTranslateY += deltaY
+
+				// 移除 document 上的监听器，进行清理
+				document.removeEventListener('pointermove', handlePointerMove)
+				document.removeEventListener('pointerup', handlePointerUp)
+			}
+		</script>
+	</body>
+</html>
